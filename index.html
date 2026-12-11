@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10172b">
+    <meta name="description" content="A fast word game: find a word containing the prompt before the bomb timer runs out.">
+    <title>Word Bomb</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="dictionary.js" defer></script>
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#" aria-label="Word Bomb home">
+          <span class="brand-mark" aria-hidden="true">WB</span>
+          <span>WORD <span class="brand-accent">BOMB</span></span>
+        </a>
+        <span class="brand-note">A SCHOOL OPEN-DAY GAME</span>
+        <div class="header-actions">
+          <button id="settings-button" class="customize-trigger" type="button"><span aria-hidden="true">⚙</span> SETTINGS</button>
+          <button id="customize-button" class="customize-trigger" type="button"><span aria-hidden="true">✦</span> CUSTOMIZE</button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">PICK A COMBO. MAKE A WORD. DON'T GET CAUGHT.</p>
+        <h1 id="page-title">Word up.<br><span>Time's ticking.</span></h1>
+        <p class="intro-copy">Find a real word with the letters on screen before the clock runs out. Play solo or pass the screen to a friend.</p>
+        <span class="intro-sticker" aria-hidden="true">SCHOOL<br>OPEN DAY<br>EDITION!</span>
+      </section>
+
+      <section class="game-card" aria-label="Word Bomb game">
+        <section id="setup-screen" class="setup-screen">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">FIRST THINGS FIRST</p>
+              <h2>Who's up first?</h2>
+            </div>
+            <span class="round-chip">2 LIVES EACH</span>
+          </div>
+
+          <div class="mode-picker" role="group" aria-label="Game mode">
+            <button type="button" class="mode-button is-selected" data-mode="solo" aria-pressed="true">
+              <span class="mode-icon" aria-hidden="true">◎</span>
+              <span><strong>Solo</strong><small>Just you vs. the clock</small></span>
+            </button>
+            <button type="button" class="mode-button" data-mode="duo" aria-pressed="false">
+              <span class="mode-icon" aria-hidden="true">⇄</span>
+              <span><strong>Pass &amp; play</strong><small>Take turns on one screen</small></span>
+            </button>
+          </div>
+
+          <form id="setup-form">
+            <label for="player-one">Player one</label>
+            <input id="player-one" name="playerOne" maxlength="16" autocomplete="nickname" placeholder="Your name, please" required>
+            <div id="player-two-wrap" class="player-two-wrap" hidden>
+              <label for="player-two">Player two</label>
+              <input id="player-two" name="playerTwo" maxlength="16" placeholder="Enter a name">
+            </div>
+            <button class="primary-button setup-submit" type="submit">LET'S GO <span aria-hidden="true">→</span></button>
+          </form>
+
+          <p class="local-note"><span aria-hidden="true">⌂</span> No sign-up. Scores stay on this browser.</p>
+        </section>
+
+        <section id="play-screen" class="play-screen" hidden>
+          <div class="play-topline">
+            <p class="eyebrow" id="turn-label">YOUR TURN</p>
+            <button id="quit-button" class="text-button" type="button">Quit game</button>
+          </div>
+
+          <div class="players-bar" id="players-bar" aria-label="Player scores"></div>
+
+          <div class="challenge-panel">
+            <div class="challenge-label">
+              <span class="pulse-icon" aria-hidden="true"></span>
+              <span>YOUR LETTER COMBO</span>
+            </div>
+            <p id="prompt" class="prompt" aria-live="polite"><span id="prompt-text">---</span></p>
+            <img id="challenge-image" class="challenge-image" alt="" aria-hidden="true" hidden>
+            <div class="timer-track" aria-hidden="true"><div id="timer-bar" class="timer-bar"></div></div>
+            <div class="timer-caption"><span>TIME LEFT</span><strong id="timer-text">12.0s</strong></div>
+          </div>
+
+          <form id="answer-form" class="answer-form">
+            <label class="visually-hidden" for="answer-input">Your word</label>
+            <input id="answer-input" name="answer" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type a word..." required>
+            <button class="primary-button" type="submit">LOCK IT IN <span aria-hidden="true">↗</span></button>
+          </form>
+          <p id="feedback" class="feedback" aria-live="polite">Enter a real word that includes the combo.</p>
+
+          <div class="game-footer">
+            <div class="lives-wrap"><span class="footer-label">LIVES</span><span id="lives-display" class="lives" aria-label="Lives remaining"></span></div>
+            <div class="score-rule">Longer words + less-common letters = more points</div>
+          </div>
+        </section>
+
+        <section id="result-screen" class="result-screen" hidden>
+          <p class="eyebrow">ROUND COMPLETE</p>
+          <div class="result-icon" aria-hidden="true">✦</div>
+          <h2 id="result-title">Nice run!</h2>
+          <p id="result-copy" class="result-copy"></p>
+          <div id="final-scores" class="final-scores"></div>
+          <button id="play-again-button" class="primary-button result-button" type="button">PLAY AGAIN <span aria-hidden="true">↻</span></button>
+          <button id="home-button" class="text-button home-button" type="button">Back to setup</button>
+        </section>
+      </section>
+
+      <aside class="leaderboard" aria-labelledby="leaderboard-title">
+        <div class="leaderboard-heading">
+          <div>
+            <p class="eyebrow">NAMES ON THE WALL</p>
+            <h2 id="leaderboard-title">Hall of fame</h2>
+          </div>
+          <span class="leaderboard-icon" aria-hidden="true">♛</span>
+        </div>
+        <ol id="leaderboard-list" class="leaderboard-list"></ol>
+        <p id="leaderboard-empty" class="leaderboard-empty">Your name could be up here. Play a round to get on the board.</p>
+        <p class="leaderboard-note">Saved in this browser only</p>
+      </aside>
+
+      <footer class="page-footer">
+        <span>MADE AT SCHOOL. PLAYED BY YOU.</span>
+        <button id="rules-button" class="text-button" type="button">HOW TO PLAY</button>
+      </footer>
+    </main>
+
+    <dialog id="rules-dialog" class="rules-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">THE RULES</p>
+          <h2>How to play</h2>
+        </div>
+        <button id="close-rules-button" class="close-button" type="button" aria-label="Close rules">×</button>
+      </div>
+      <ol>
+        <li>Type a word of at least three letters from the built-in English dictionary that contains the highlighted combo.</li>
+        <li>Submit before the timer ends. Adjust the turn time and minimum word length in Settings.</li>
+        <li>Every three accepted words reduce the turn time by one second, down to a six-second minimum. This counts across all players and resets each game.</li>
+        <li>You have two lives. Used words cannot be played again in the same game.</li>
+        <li>Score one point per letter, plus two for each less-common letter (J, K, Q, V, W, X, Y, Z). Words of eight letters or more earn three extra points.</li>
+        <li>In pass &amp; play, players take turns. The last player with a life wins.</li>
+      </ol>
+      <p class="rules-note">The expanded dictionary works offline, but no word list includes every valid word or spelling variant. Some proper names are included.</p>
+    </dialog>
+
+    <dialog id="customize-dialog" class="rules-dialog customize-dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR WORD BOMB</p>
+          <h2>Make it yours</h2>
+        </div>
+        <button id="close-customize-button" class="close-button" type="button" aria-label="Close customization">×</button>
+      </div>
+      <section class="customizer-section" aria-labelledby="theme-heading">
+        <div class="customizer-section-heading">
+          <h3 id="theme-heading">Color theme</h3>
+          <span>12 styles</span>
+        </div>
+        <div class="theme-grid" role="group" aria-label="Choose a color theme">
+          <button class="theme-option is-selected" type="button" data-theme-option="midnight" aria-pressed="true">
+            <span class="theme-swatch" style="--swatch-bg:#10172b;--swatch-accent:#ffcd52"></span><span>Midnight</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="ember" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#211414;--swatch-accent:#ff9a55"></span><span>Ember</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="ocean" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#081a24;--swatch-accent:#69d7f0"></span><span>Ocean</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="forest" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#101e18;--swatch-accent:#b9e36a"></span><span>Forest</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="lavender" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#1a1529;--swatch-accent:#c8a9ff"></span><span>Lavender</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="rose" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#281523;--swatch-accent:#ff9ec5"></span><span>Rose</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="paper" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#f4efe3;--swatch-accent:#b6542d"></span><span>Paper</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="arctic" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#eaf3f8;--swatch-accent:#007f9e"></span><span>Arctic</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="sakura" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#f7eaf0;--swatch-accent:#a83e72"></span><span>Sakura</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="citrus" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#f5f1d8;--swatch-accent:#7c6d00"></span><span>Citrus</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="slate" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#151a20;--swatch-accent:#92a7b3"></span><span>Slate</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-option="neon" aria-pressed="false">
+            <span class="theme-swatch" style="--swatch-bg:#100b1b;--swatch-accent:#f671e2"></span><span>Neon</span>
+          </button>
+        </div>
+      </section>
+      <section class="customizer-section" aria-labelledby="font-heading">
+        <div class="customizer-section-heading">
+          <h3 id="font-heading">Typeface</h3>
+          <span>8 styles · no downloads</span>
+        </div>
+        <div class="font-grid" role="group" aria-label="Choose a typeface">
+          <button class="font-option is-selected" type="button" data-font-option="system" aria-pressed="true" style="font-family:'Segoe UI',Arial,sans-serif"><span>Aa</span><small>System</small></button>
+          <button class="font-option" type="button" data-font-option="mono" aria-pressed="false" style="font-family:Consolas,'Courier New',monospace"><span>Aa</span><small>Mono</small></button>
+          <button class="font-option" type="button" data-font-option="serif" aria-pressed="false" style="font-family:Georgia,'Times New Roman',serif"><span>Aa</span><small>Serif</small></button>
+          <button class="font-option" type="button" data-font-option="rounded" aria-pressed="false" style="font-family:'Trebuchet MS',Arial,sans-serif"><span>Aa</span><small>Rounded</small></button>
+          <button class="font-option" type="button" data-font-option="classic" aria-pressed="false" style="font-family:Tahoma,Verdana,sans-serif"><span>Aa</span><small>Classic</small></button>
+          <button class="font-option" type="button" data-font-option="book" aria-pressed="false" style="font-family:'Palatino Linotype','Book Antiqua',serif"><span>Aa</span><small>Book</small></button>
+          <button class="font-option" type="button" data-font-option="soft" aria-pressed="false" style="font-family:'Century Gothic','Trebuchet MS',Arial,sans-serif"><span>Aa</span><small>Soft</small></button>
+          <button class="font-option" type="button" data-font-option="retro" aria-pressed="false" style="font-family:'Lucida Console',Monaco,monospace"><span>Aa</span><small>Retro</small></button>
+        </div>
+      </section>
+      <div class="customizer-actions">
+        <button id="surprise-button" class="text-button" type="button">Surprise me</button>
+        <button id="reset-customize-button" class="text-button" type="button">Reset to default</button>
+      </div>
+      <p id="customize-status" class="customize-status" aria-live="polite">Your choices are saved on this device.</p>
+    </dialog>
+
+    <dialog id="settings-dialog" class="rules-dialog settings-dialog" aria-labelledby="settings-heading">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">SET YOUR OWN RULES</p>
+          <h2 id="settings-heading">Game settings</h2>
+        </div>
+        <button id="close-settings-button" class="close-button" type="button" aria-label="Close settings">×</button>
+      </div>
+      <section class="customizer-section" aria-labelledby="game-settings-heading">
+        <div class="customizer-section-heading">
+          <h3 id="game-settings-heading">Game rules</h3>
+          <span>Saved on this device</span>
+        </div>
+        <div class="setting-row">
+          <div><label for="turn-seconds">Starting time per turn</label><small>Loses one second every three accepted words, down to six seconds.</small></div>
+          <select id="turn-seconds">
+            <option value="6">6 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="12" selected>12 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="20">20 seconds</option>
+            <option value="30">30 seconds</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div><label for="player-two-adjustment">Player 2 time adjustment</label><small>Pass &amp; play only; Player 1 gets the base time.</small></div>
+          <select id="player-two-adjustment">
+            <option value="-3">−3 seconds</option>
+            <option value="-2">−2 seconds</option>
+            <option value="0" selected>Same time</option>
+            <option value="2">+2 seconds</option>
+            <option value="3">+3 seconds</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div><label for="minimum-word-length">Minimum word length</label><small>The maximum remains 32 letters.</small></div>
+          <select id="minimum-word-length">
+            <option value="3" selected>3 letters</option>
+            <option value="4">4 letters</option>
+            <option value="5">5 letters</option>
+            <option value="6">6 letters</option>
+            <option value="7">7 letters</option>
+            <option value="8">8 letters</option>
+          </select>
+        </div>
+      </section>
+      <section class="customizer-section" aria-labelledby="effects-heading">
+        <div class="customizer-section-heading">
+          <h3 id="effects-heading">Silly effects</h3>
+          <span>Mix and match</span>
+        </div>
+        <div class="effect-list">
+          <label class="effect-option"><input type="checkbox" data-effect-setting="upsideDown"><span><strong>Upside-down combo</strong><small>Turn the letter combo on its head.</small></span></label>
+          <label class="effect-option"><input type="checkbox" data-effect-setting="mirrorCombo"><span><strong>Mirror the combo</strong><small>Flip the prompt left to right.</small></span></label>
+          <label class="effect-option"><input type="checkbox" data-effect-setting="mirrorInput"><span><strong>Mirror typed text</strong><small>Your answer appears backwards while you type.</small></span></label>
+          <label class="effect-option"><input type="checkbox" data-effect-setting="wobble"><span><strong>Wobbly combo</strong><small>Keep the prompt gently wobbling.</small></span></label>
+          <label class="effect-option"><input type="checkbox" data-effect-setting="reverseTimer"><span><strong>Reverse timer bar</strong><small>Fill the bar instead of draining it.</small></span></label>
+          <label class="effect-option"><input type="checkbox" data-effect-setting="confetti"><span><strong>Word celebration</strong><small>Celebrate every accepted word.</small></span></label>
+          <label class="effect-option"><input type="checkbox" data-effect-setting="confettiOverload"><span><strong>Confetti overload</strong><small>Unleash an unreasonable amount of confetti.</small></span></label>
+        </div>
+      </section>
+      <section class="customizer-section" aria-labelledby="challenge-background-heading">
+        <div class="customizer-section-heading">
+          <h3 id="challenge-background-heading">Challenge panel picture</h3>
+          <span>Choose a preset</span>
+        </div>
+        <div class="background-grid" role="group" aria-label="Choose a challenge panel background">
+          <button class="background-option is-selected" type="button" data-background-option="none" aria-pressed="true">
+            <span class="background-preview background-preview-none"><span>OFF</span></span><small>No image</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="goo" aria-pressed="false">
+            <span class="background-preview"><img src="assets/goo-low-res.jpg" alt=""></span><small>Goo</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="gooHd" aria-pressed="false">
+            <span class="background-preview"><img src="assets/goo-hd.jpg" alt=""></span><small>Goo HD</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="grefg" aria-pressed="false">
+            <span class="background-preview"><img src="assets/grefg.jpg" alt=""></span><small>Grefg</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="slime" aria-pressed="false">
+            <span class="background-preview"><img src="assets/slime-meme.png" alt=""></span><small>Slime</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="jokerSpongebob" aria-pressed="false">
+            <span class="background-preview"><img src="assets/joker-spongebob.png" alt=""></span><small>Joker &amp; SpongeBob</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="robloxHell" aria-pressed="false">
+            <span class="background-preview"><img src="assets/roblox-hell.png" alt=""></span><small>Roblox in hell</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="nightCity" aria-pressed="false">
+            <span class="background-preview"><img src="assets/night-city.png" alt=""></span><small>Night city</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="sunsetCity" aria-pressed="false">
+            <span class="background-preview"><img src="assets/sunset-city.png" alt=""></span><small>Sunset city</small>
+          </button>
+          <button class="background-option" type="button" data-background-option="landscape" aria-pressed="false">
+            <span class="background-preview"><img src="assets/landscape.png" alt=""></span><small>Landscape</small>
+          </button>
+        </div>
+      </section>
+      <div class="customizer-actions">
+        <button id="chaos-button" class="text-button" type="button">Enable all effects</button>
+        <button id="clear-effects-button" class="text-button" type="button">Turn effects off</button>
+      </div>
+      <p id="settings-status" class="customize-status" aria-live="polite">Time changes apply on the next turn; minimum length and effects update right away.</p>
+    </dialog>
+  </body>
+</html>
